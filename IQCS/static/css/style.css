@@ -1,0 +1,98 @@
+/* IQCS Styles */
+:root {
+    --primary-color: #0d6efd;
+    --sidebar-width: 250px;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Sidebar */
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: var(--sidebar-width);
+    z-index: 100;
+    overflow-y: auto;
+}
+
+.sidebar .nav-link {
+    padding: 0.75rem 1rem;
+    border-radius: 0.25rem;
+    margin: 0.25rem 0;
+}
+
+.sidebar .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.sidebar .nav-link.active {
+    background-color: var(--primary-color);
+}
+
+/* Main content */
+main {
+    margin-left: var(--sidebar-width);
+    padding-bottom: 2rem;
+}
+
+/* Cards */
+.stat-card {
+    border: none;
+    border-radius: 0.5rem;
+    transition: transform 0.2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+}
+
+.stat-card .icon {
+    font-size: 2rem;
+    opacity: 0.8;
+}
+
+/* Tables */
+.table th {
+    font-weight: 600;
+    background-color: #f8f9fa;
+}
+
+/* Status badges */
+.badge-pending { background-color: #ffc107; }
+.badge-sampling { background-color: #0dcaf0; }
+.badge-inspecting { background-color: #0d6efd; }
+.badge-completed { background-color: #198754; }
+.badge-exempt { background-color: #6c757d; }
+.badge-fail { background-color: #dc3545; }
+.badge-pass { background-color: #198754; }
+
+/* Priority */
+.priority-normal { color: #6c757d; }
+.priority-urgent { color: #ffc107; }
+.priority-critical { color: #dc3545; }
+
+/* Charts container */
+.chart-container {
+    position: relative;
+    height: 300px;
+}
+
+/* Form styles */
+.form-label {
+    font-weight: 500;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar {
+        width: 100%;
+        position: relative;
+    }
+    main {
+        margin-left: 0;
+    }
+}

@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}任务详情 - {{ task.task_no }}{% endblock %}
+{% block page_title %}任务详情{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">任务信息</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th width="150">任务号</th>
+                        <td>{{ task.task_no }}</td>
+                    </tr>
+                    <tr>
+                        <th>物料</th>
+                        <td>{{ task.material.code }} - {{ task.material.name }}</td>
+                    </tr>
+                    <tr>
+                        <th>供应商</th>
+                        <td>{{ task.supplier.name }}</td>
+                    </tr>
+                    <tr>
+                        <th>数量</th>
+                        <td>{{ task.quantity }}</td>
+                    </tr>
+                    <tr>
+                        <th>批号</th>
+                        <td>{{ task.batch_no|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>状态</th>
+                        <td>
+                            <span class="badge bg-{% if task.status == 'pending' %}warning{% elif task.status == 'sampling' %}info{% elif task.status == 'inspecting' %}primary{% elif task.status == 'completed' %}success{% else %}secondary{% endif %}">
+                                {{ task.get_status_display }}
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>优先级</th>
+                        <td>
+                            <span class="{% if task.priority == 'critical' %}text-danger{% elif task.priority == 'urgent' %}text-warning{% else %}text-muted{% endif %}">
+                                {{ task.get_priority_display }}
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>检验员</th>
+                        <td>{{ task.inspector|default:"未分配" }}</td>
+                    </tr>
+                    <tr>
+                        <th>备注</th>
+                        <td>{{ task.remarks|default:"-"|linebreaks }}</td>
+                    </tr>
+                    <tr>
+                        <th>创建时间</th>
+                        <td>{{ task.created_at }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">操作</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'tasks:task_edit' task.id %}" class="btn btn-outline-primary">
+                        <i class="fas fa-edit"></i> 编辑任务
+                    </a>
+                    {% if not task.inspector %}
+                    <a href="{% url 'tasks:task_assign' task.id %}" class="btn btn-outline-success">
+                        <i class="fas fa-user-plus"></i> 分配检验员
+                    </a>
+                    {% endif %}
+                    {% if task.status == 'sampling' %}
+                    <a href="{% url 'inspection:report_create' task.id %}" class="btn btn-primary">
+                        <i class="fas fa-clipboard-check"></i> 开始检验
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

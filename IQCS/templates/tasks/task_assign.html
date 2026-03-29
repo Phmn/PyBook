@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}分配检验员{% endblock %}
+{% block page_title %}分配检验员{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 500px;">
+    <div class="card-header">
+        <h5 class="mb-0">分配检验员 - {{ task.task_no }}</h5>
+    </div>
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label">选择检验员</label>
+                <select name="inspector" class="form-select" required>
+                    <option value="">选择检验员</option>
+                    {% for inspector in inspectors %}
+                    <option value="{{ inspector.id }}">{{ inspector.username }} - {{ inspector.profile.get_role_display }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">分配</button>
+            <a href="{% url 'tasks:task_detail' task.id %}" class="btn btn-secondary">返回</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

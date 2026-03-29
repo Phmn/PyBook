@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}新建抽样计划{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px;">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label">物料</label>
+                <select name="material" class="form-select" required>
+                    {% for m in materials %}<option value="{{ m.id }}">{{ m.code }} - {{ m.name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="mb-3"><label class="form-label">AQL</label><input type="number" step="0.01" name="aql" class="form-control" value="0.10"></div>
+            <div class="mb-3"><label class="form-label">抽样水平</label><select name="level" class="form-select"><option value="normal">正常</option><option value="reduced">放宽</option><option value="strict">加严</option></select></div>
+            <div class="mb-3"><label class="form-label">样本量</label><input type="number" name="sample_size" class="form-control"></div>
+            <div class="mb-3"><label class="form-label">接收数</label><input type="number" name="accept_no" class="form-control" value="0"></div>
+            <div class="mb-3"><label class="form-label">拒收数</label><input type="number" name="reject_no" class="form-control" value="1"></div>
+            <button type="submit" class="btn btn-primary">保存</button>
+            <a href="{% url 'parts:sampling_list' %}" class="btn btn-secondary">返回</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+[skill]
+name = "common-tools"
+description = "通用工具集 - 提供常用的文件处理、文本分析等功能"
+version = "1.0.0"
+author = "Your Name"
+
+[[skill.commands]]
+name = "hello"
+description = "打招呼 - 测试技能是否正常工作"
+usage = "/hello [name]"
+example = "/hello World"
+
+[[skill.commands]]
+name = "count-lines"
+description = "统计文件行数 - 统计指定文件的行数"
+usage = "/count-lines <filepath>"
+example = "/count-lines README.md"
+
+[[skill.commands]]
+name = "file-info"
+description = "文件信息 - 获取文件的详细信息"
+usage = "/file-info <filepath>"
+example = "/file-info README.md"
+
+[[skill.commands]]
+name = "list-files"
+description = "列出文件 - 列出指定目录下的文件"
+usage = "/list-files [directory]"
+example = "/list-files ."

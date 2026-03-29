@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if material %}编辑物料{% else %}新建物料{% endif %}{% endblock %}
+{% block page_title %}{% if material %}编辑物料{% else %}新建物料{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px;">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label">物料编码 *</label>
+                <input type="text" name="code" class="form-control" value="{{ material.code|default:'' }}" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">名称 *</label>
+                <input type="text" name="name" class="form-control" value="{{ material.name|default:'' }}" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">规格</label>
+                <input type="text" name="spec" class="form-control" value="{{ material.spec|default:'' }}">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">单位</label>
+                <input type="text" name="unit" class="form-control" value="{{ material.unit|default:'PCS' }}">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">类别</label>
+                <input type="text" name="category" class="form-control" value="{{ material.category|default:'' }}">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">供应商 *</label>
+                <select name="supplier" class="form-select" required>
+                    <option value="">选择供应商</option>
+                    {% for supplier in suppliers %}
+                    <option value="{{ supplier.id }}" {% if material.supplier_id == supplier.id %}selected{% endif %}>
+                        {{ supplier.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-3 form-check">
+                <input type="checkbox" name="is_exempt" class="form-check-input" id="isExempt" {% if material.is_exempt %}checked{% endif %}>
+                <label class="form-check-label" for="isExempt">免检</label>
+            </div>
+            <button type="submit" class="btn btn-primary">保存</button>
+            <a href="{% url 'parts:material_list' %}" class="btn btn-secondary">返回</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

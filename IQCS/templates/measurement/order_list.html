@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}委托测量{% endblock %}
+{% block page_title %}委托测量{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between">
+        <h5 class="mb-0">委托测量单</h5>
+        <a href="{% url 'measurement:order_create' %}" class="btn btn-primary btn-sm">新建委托单</a>
+    </div>
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>委托单号</th>
+                    <th>委托单位</th>
+                    <th>物料</th>
+                    <th>件号</th>
+                    <th>数量</th>
+                    <th>要求完成日期</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>{{ order.order_no }}</td>
+                    <td>{{ order.request_unit }}</td>
+                    <td>{{ order.material.name }}</td>
+                    <td>{{ order.part_no|default:"-" }}</td>
+                    <td>{{ order.quantity }}</td>
+                    <td>{{ order.deadline|default:"-" }}</td>
+                    <td>
+                        <span class="badge bg-{% if order.status == 'completed' %}success{% elif order.status == 'processing' %}info{% elif order.status == 'cancelled' %}secondary{% else %}warning{% endif %}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{% url 'measurement:order_detail' order.id %}" class="btn btn-sm btn-outline-primary">查看</a>
+                        <a href="{% url 'measurement:order_edit' order.id %}" class="btn btn-sm btn-outline-secondary">编辑</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted">暂无委托单数据</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

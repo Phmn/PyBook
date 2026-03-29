@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ material.code }}{% endblock %}
+{% block page_title %}物料详情{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px;">
+    <div class="card-header d-flex justify-content-between">
+        <h5 class="mb-0">{{ material.code }} - {{ material.name }}</h5>
+        <a href="{% url 'parts:material_edit' material.id %}" class="btn btn-sm btn-outline-primary">编辑</a>
+    </div>
+    <div class="card-body">
+        <table class="table table-borderless">
+            <tr><th>编码</th><td>{{ material.code }}</td></tr>
+            <tr><th>名称</th><td>{{ material.name }}</td></tr>
+            <tr><th>规格</th><td>{{ material.spec|default:"-" }}</td></tr>
+            <tr><th>单位</th><td>{{ material.unit }}</td></tr>
+            <tr><th>类别</th><td>{{ material.category|default:"-" }}</td></tr>
+            <tr><th>供应商</th><td>{{ material.supplier.name }}</td></tr>
+            <tr><th>免检</th><td>{% if material.is_exempt %}<span class="badge bg-success">是</span>{% else %}<span class="badge bg-secondary">否</span>{% endif %}</td></tr>
+        </table>
+        <a href="{% url 'parts:material_list' %}" class="btn btn-secondary">返回</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}抽样计划{% endblock %}
+{% block page_title %}抽样计划{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between">
+        <h5 class="mb-0">抽样计划</h5>
+        <a href="{% url 'parts:sampling_create' %}" class="btn btn-primary btn-sm">新建</a>
+    </div>
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead><tr><th>物料</th><th>AQL</th><th>抽样水平</th><th>样本量</th><th>接收数</th><th>拒收数</th></tr></thead>
+            <tbody>
+                {% for plan in plans %}
+                <tr>
+                    <td>{{ plan.material.code }}</td>
+                    <td>{{ plan.aql }}</td>
+                    <td>{{ plan.get_level_display }}</td>
+                    <td>{{ plan.sample_size }}</td>
+                    <td>{{ plan.accept_no }}</td>
+                    <td>{{ plan.reject_no }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted">暂无数据</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

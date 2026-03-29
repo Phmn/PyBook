@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ order.order_no }}{% endblock %}
+{% block page_title %}委托单详情{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header"><h5 class="mb-0">{{ order.order_no }}</h5></div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr><th width="150">委托单号</th><td>{{ order.order_no }}</td><th>委托单位</th><td>{{ order.request_unit }}</td></tr>
+                    <tr><th>物料</th><td>{{ order.material.name }}</td><th>件号</th><td>{{ order.part_no|default:"-" }}</td></tr>
+                    <tr><th>数量</th><td>{{ order.quantity }}</td><th>要求完成日期</th><td>{{ order.deadline|default:"-" }}</td></tr>
+                    <tr><th>测量目的</th><td colspan="3">{{ order.purpose|default:"-" }}</td></tr>
+                    <tr><th>状态</th><td><span class="badge bg-{% if order.status == 'completed' %}success{% elif order.status == 'processing' %}info{% else %}warning{% endif %}">{{ order.get_status_display }}</span></td><th>创建人</th><td>{{ order.created_by }}</td></tr>
+                    <tr><th>备注</th><td colspan="3">{{ order.remarks|default:"-" }}</td></tr>
+                </table>
+            </div>
+        </div>
+        <!-- 测量项目 -->
+        <div class="card">
+            <div class="card-header"><h6 class="mb-0">测量项目</h6></div>
+            <div class="card-body p-0">
+                <table class="table mb-0">
+                    <thead><tr><th>项目</th><th>规格</th><th>公差</th><th>方法</th><th>结果</th></tr></thead>
+                    <tbody>
+                        {% for p in projects %}
+                        <tr><td>{{ p.name }}</td><td>{{ p.spec|default:"-" }}</td><td>{{ p.tolerance|default:"-" }}</td><td>{{ p.method|default:"-" }}</td><td>{{ p.result|default:"-" }}</td></tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center text-muted">暂无测量项目</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0">操作</h5></div>
+            <div class="card-body">
+                <a href="{% url 'measurement:order_edit' order.id %}" class="btn btn-primary w-100 mb-2">编辑</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

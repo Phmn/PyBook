@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}零件管理{% endblock %}
+{% block page_title %}零件管理{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">物料列表</h5>
+        <div>
+            <a href="{% url 'parts:material_create' %}" class="btn btn-primary btn-sm">新建物料</a>
+            <a href="{% url 'parts:supplier_list' %}" class="btn btn-outline-secondary btn-sm">供应商管理</a>
+            <a href="{% url 'parts:sampling_list' %}" class="btn btn-outline-secondary btn-sm">抽样计划</a>
+            <a href="{% url 'parts:ncm_list' %}" class="btn btn-outline-secondary btn-sm">NCM</a>
+            <a href="{% url 'parts:wi_list' %}" class="btn btn-outline-secondary btn-sm">WI</a>
+        </div>
+    </div>
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>物料编码</th>
+                    <th>名称</th>
+                    <th>规格</th>
+                    <th>供应商</th>
+                    <th>单位</th>
+                    <th>免检</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for material in materials %}
+                <tr>
+                    <td>{{ material.code }}</td>
+                    <td>{{ material.name }}</td>
+                    <td>{{ material.spec|default:"-" }}</td>
+                    <td>{{ material.supplier.name }}</td>
+                    <td>{{ material.unit }}</td>
+                    <td>
+                        {% if material.is_exempt %}
+                        <span class="badge bg-success">是</span>
+                        {% else %}
+                        <span class="badge bg-secondary">否</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'parts:material_detail' material.id %}" class="btn btn-sm btn-outline-primary">查看</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted">暂无物料数据</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

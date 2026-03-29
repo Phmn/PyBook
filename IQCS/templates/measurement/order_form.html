@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if order %}编辑委托单{% else %}新建委托单{% endif %}{% endblock %}
+{% block page_title %}{% if order %}编辑委托单{% else %}新建委托单{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            {% if not order %}
+            <div class="row">
+                <div class="col-md-6 mb-3"><label class="form-label">委托单号 *</label><input type="text" name="order_no" class="form-control" required></div>
+                <div class="col-md-6 mb-3"><label class="form-label">委托单位 *</label><input type="text" name="request_unit" class="form-control" required></div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3"><label class="form-label">物料</label><select name="material" class="form-select" required>{% for m in materials %}<option value="{{ m.id }}">{{ m.code }} - {{ m.name }}</option>{% endfor %}</select></div>
+                <div class="col-md-6 mb-3"><label class="form-label">件号</label><input type="text" name="part_no" class="form-control"></div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3"><label class="form-label">数量</label><input type="number" name="quantity" class="form-control" value="1"></div>
+                <div class="col-md-6 mb-3"><label class="form-label">要求完成日期</label><input type="date" name="deadline" class="form-control"></div>
+            </div>
+            <div class="mb-3"><label class="form-label">测量目的</label><input type="text" name="purpose" class="form-control"></div>
+            <div class="mb-3"><label class="form-label">备注</label><textarea name="remarks" class="form-control" rows="2"></textarea></div>
+            {% else %}
+            <!-- 添加测量项目 -->
+            <div class="card mb-4">
+                <div class="card-header"><h6 class="mb-0">添加测量项目</h6></div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-2"><input type="text" name="project_name" class="form-control" placeholder="项目名称"></div>
+                        <div class="col-md-3 mb-2"><input type="text" name="project_spec" class="form-control" placeholder="规格"></div>
+                        <div class="col-md-2 mb-2"><input type="text" name="project_tolerance" class="form-control" placeholder="公差"></div>
+                        <div class="col-md-2 mb-2"><input type="text" name="project_method" class="form-control" placeholder="测量方法"></div>
+                        <div class="col-md-2 mb-2"><button type="submit" class="btn btn-outline-primary w-100">添加</button></div>
+                    </div>
+                </div>
+            </div>
+            <!-- 项目列表 -->
+            {% if projects %}
+            <div class="card mb-4">
+                <div class="card-header"><h6 class="mb-0">测量项目</h6></div>
+                <div class="card-body p-0">
+                    <table class="table mb-0">
+                        <thead><tr><th>项目</th><th>规格</th><th>公差</th><th>方法</th><th>结果</th></tr></thead>
+                        <tbody>
+                            {% for p in projects %}
+                            <tr><td>{{ p.name }}</td><td>{{ p.spec|default:"-" }}</td><td>{{ p.tolerance|default:"-" }}</td><td>{{ p.method|default:"-" }}</td><td>{{ p.result|default:"-" }}</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+            <!-- 状态更新 -->
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">状态</label>
+                    <select name="status" class="form-select">
+                        {% for value, label in order.STATUS_CHOICES %}
+                        <option value="{{ value }}" {% if order.status == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            {% endif %}
+            <button type="submit" class="btn btn-primary">{% if order %}保存状态{% else %}创建{% endif %}</button>
+            <a href="{% url 'measurement:order_list' %}" class="btn btn-secondary">返回</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

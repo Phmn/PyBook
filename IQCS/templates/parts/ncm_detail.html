@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ ncm.ncm_no }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header"><h5 class="mb-0">NCM - {{ ncm.ncm_no }}</h5></div>
+    <div class="card-body">
+        <table class="table table-borderless">
+            <tr><th>NCM单号</th><td>{{ ncm.ncm_no }}</td><th>物料</th><td>{{ ncm.material.name }}</td></tr>
+            <tr><th>数量</th><td>{{ ncm.quantity }}</td><th>状态</th><td>{{ ncm.get_status_display }}</td></tr>
+            <tr><th>处理方式</th><td>{{ ncm.get_disposition_display }}</td><th>创建人</th><td>{{ ncm.created_by }}</td></tr>
+            <tr><th>不良描述</th><td colspan="3">{{ ncm.defect_description }}</td></tr>
+            <tr><th>根本原因</th><td colspan="3">{{ ncm.root_cause|default:"-" }}</td></tr>
+            <tr><th>纠正措施</th><td colspan="3">{{ ncm.corrective_action|default:"-" }}</td></tr>
+        </table>
+        <a href="{% url 'parts:ncm_list' %}" class="btn btn-secondary">返回</a>
+    </div>
+</div>
+{% endblock %}

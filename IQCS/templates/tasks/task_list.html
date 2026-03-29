@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}任务管理{% endblock %}
+{% block page_title %}任务管理{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">检验任务列表</h5>
+            <div>
+                <a href="{% url 'tasks:task_create' %}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus"></i> 新建任务
+                </a>
+                <a href="{% url 'tasks:task_import' %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-upload"></i> 导入
+                </a>
+                <a href="{% url 'tasks:task_export' %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-download"></i> 导出
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        <!-- 筛选 -->
+        <form method="get" class="row g-3 mb-3">
+            <div class="col-md-2">
+                <select name="status" class="form-select">
+                    <option value="">全部状态</option>
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="supplier" class="form-select">
+                    <option value="">全部供应商</option>
+                    {% for supplier in suppliers %}
+                    <option value="{{ supplier.id }}" {% if request.GET.supplier == supplier.id|stringformat:"s" %}selected{% endif %}>{{ supplier.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="priority" class="form-select">
+                    <option value="">全部优先级</option>
+                    {% for value, label in priority_choices %}
+                    <option value="{{ value }}" {% if request.GET.priority == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <input type="text" name="search" class="form-control" placeholder="搜索任务号、物料..." value="{{ request.GET.search }}">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-outline-primary w-100">筛选</button>
+            </div>
+        </form>
+
+        <!-- 表格 -->
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>任务号</th>
+                    <th>物料</th>
+                    <th>供应商</th>
+                    <th>数量</th>
+                    <th>状态</th>
+                    <th>优先级</th>
+                    <th>检验员</th>
+                    <th>创建时间</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in tasks %}
+                <tr>
+                    <td>
+                        <a href="{% url 'tasks:task_detail' task.id %}">{{ task.task_no }}</a>
+                    </td>
+                    <td>{{ task.material.name }}</td>
+                    <td>{{ task.supplier.name }}</td>
+                    <td>{{ task.quantity }}</td>
+                    <td>
+                        <span class="badge bg-{% if task.status == 'pending' %}warning{% elif task.status == 'sampling' %}info{% elif task.status == 'inspecting' %}primary{% elif task.status == 'completed' %}success{% else %}secondary{% endif %}">
+                            {{ task.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="{% if task.priority == 'critical' %}text-danger{% elif task.priority == 'urgent' %}text-warning{% else %}text-muted{% endif %}">
+                            {{ task.get_priority_display }}
+                        </span>
+                    </td>
+                    <td>{{ task.inspector|default:"-" }}</td>
+                    <td>{{ task.created_at|date:"Y-m-d" }}</td>
+                    <td>
+                        <a href="{% url 'tasks:task_detail' task.id %}" class="btn btn-sm btn-outline-primary">查看</a>
+                        <a href="{% url 'tasks:task_edit' task.id %}" class="btn btn-sm btn-outline-secondary">编辑</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="text-center text-muted">暂无任务数据</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- 分页 -->
+        {% if tasks.has_other_pages %}
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if tasks.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ tasks.previous_page_number }}">上一页</a></li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">{{ tasks.number }} / {{ tasks.paginator.num_pages }}</span></li>
+                {% if tasks.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ tasks.next_page_number }}">下一页</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

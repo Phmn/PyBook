@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}报告详情 - {{ report.task.task_no }}{% endblock %}
+{% block page_title %}报告详情{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">检验报告 - {{ report.task.task_no }}</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th width="150">任务号</th>
+                        <td>{{ report.task.task_no }}</td>
+                    </tr>
+                    <tr>
+                        <th>物料</th>
+                        <td>{{ report.task.material.name }}</td>
+                    </tr>
+                    <tr>
+                        <th>供应商</th>
+                        <td>{{ report.task.supplier.name }}</td>
+                    </tr>
+                    <tr>
+                        <th>检验员</th>
+                        <td>{{ report.inspector }}</td>
+                    </tr>
+                    <tr>
+                        <th>结果</th>
+                        <td>
+                            <span class="badge bg-{% if report.result == 'pass' %}success{% elif report.result == 'fail' %}danger{% else %}warning{% endif %}">
+                                {{ report.get_result_display }}
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>结论</th>
+                        <td>{{ report.conclusion|default:"-" }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- 检验项目 -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="mb-0">检验项目</h6>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>项目名称</th>
+                            <th>类别</th>
+                            <th>标准</th>
+                            <th>状态</th>
+                            <th>结果</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>{{ item.name }}</td>
+                            <td>{{ item.get_category_display }}</td>
+                            <td>{{ item.standard|default:"-" }}</td>
+                            <td>
+                                {% if item.is_completed %}
+                                <span class="badge bg-success">已完成</span>
+                                {% elif item.is_started %}
+                                <span class="badge bg-primary">进行中</span>
+                                {% else %}
+                                <span class="badge bg-secondary">未开始</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.result == 'pass' %}
+                                <span class="badge bg-success">合格</span>
+                                {% elif item.result == 'fail' %}
+                                <span class="badge bg-danger">不合格</span>
+                                {% else %}
+                                <span class="badge bg-warning">待判定</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">暂无检验项目</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">操作</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'inspection:report_edit' report.id %}" class="btn btn-primary">
+                        <i class="fas fa-edit"></i> 编辑报告
+                    </a>
+                    <a href="{% url 'inspection:report_export' report.id %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-download"></i> 导出JSON
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

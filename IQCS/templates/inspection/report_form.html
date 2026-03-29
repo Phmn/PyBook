@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if report %}编辑报告{% else %}创建报告{% endif %}{% endblock %}
+{% block page_title %}{% if report %}编辑报告{% else %}创建报告{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">{% if report %}编辑报告 - {{ report.task.task_no }}{% else %}创建报告 - {{ task.task_no }}{% endif %}</h5>
+    </div>
+    <div class="card-body">
+        {% if not report %}
+        <form method="post">
+            {% csrf_token %}
+            <p>确定要为任务 <strong>{{ task.task_no }}</strong> 创建检验报告吗？</p>
+            <button type="submit" class="btn btn-primary">创建报告</button>
+            <a href="{% url 'tasks:task_list' %}" class="btn btn-secondary">返回</a>
+        </form>
+        {% else %}
+        <form method="post">
+            {% csrf_token %}
+            <!-- 添加检验项目 -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0">添加检验项目</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-2">
+                            <input type="text" name="name" class="form-control" placeholder="项目名称" required>
+                        </div>
+                        <div class="col-md-2 mb-2">
+                            <select name="category" class="form-select">
+                                <option value="appearance">外观</option>
+                                <option value="dimension">尺寸</option>
+                                <option value="hardness">硬度</option>
+                                <option value="strength">强度</option>
+                                <option value="other">其他</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <input type="text" name="standard" class="form-control" placeholder="标准">
+                        </div>
+                        <div class="col-md-2 mb-2">
+                            <input type="number" name="sample_size" class="form-control" placeholder="样本量" value="5">
+                        </div>
+                        <div class="col-md-2 mb-2">
+                            <button type="submit" class="btn btn-outline-primary w-100">添加</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 检验项目列表 -->
+            {% if items %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0">检验项目列表</h6>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>项目名称</th>
+                                <th>类别</th>
+                                <th>标准</th>
+                                <th>样本量</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td>{{ item.name }}</td>
+                                <td>{{ item.get_category_display }}</td>
+                                <td>{{ item.standard|default:"-" }}</td>
+                                <td>{{ item.sample_size }}</td>
+                                <td>
+                                    {% if item.is_completed %}
+                                    <span class="badge bg-success">已完成</span>
+                                    {% elif item.is_started %}
+                                    <span class="badge bg-primary">进行中</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">未开始</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if not item.is_started %}
+                                    <button class="btn btn-sm btn-success" onclick="startItem({{ item.id }})">开始</button>
+                                    {% elif not item.is_completed %}
+                                    <button class="btn btn-sm btn-primary" onclick="completeItem({{ item.id }})">完成</button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- 报告结论 -->
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">报告结论</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">检验结果</label>
+                            <select name="result" class="form-select">
+                                <option value="pending" {% if report.result == 'pending' %}selected{% endif %}>待判定</option>
+                                <option value="pass" {% if report.result == 'pass' %}selected{% endif %}>合格</option>
+                                <option value="fail" {% if report.result == 'fail' %}selected{% endif %}>不合格</option>
+                            </select>
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label">结论</label>
+                            <textarea name="conclusion" class="form-control" rows="3">{{ report.conclusion }}</textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">保存结论</button>
+                </div>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+function startItem(itemId) {
+    fetch(`/inspection/item/${itemId}/start/`, {
+        method: 'POST',
+        headers: {'X-CSRFToken': '{{ csrf_token }}'}
+    }).then(() => location.reload());
+}
+
+function completeItem(itemId) {
+    const result = prompt('请输入检验结果 (pass/fail):', 'pass');
+    if (result) {
+        fetch(`/inspection/item/${itemId}/complete/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({result: result})
+        }).then(() => location.reload());
+    }
+}
+</script>
+{% endblock %}
+{% endblock %}

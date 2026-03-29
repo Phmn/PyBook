@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}新建WI{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-6 mb-3"><label class="form-label">编码 *</label><input type="text" name="code" class="form-control" required></div>
+                <div class="col-md-6 mb-3"><label class="form-label">版本</label><input type="text" name="version" class="form-control" value="1.0"></div>
+            </div>
+            <div class="mb-3"><label class="form-label">标题 *</label><input type="text" name="title" class="form-control" required></div>
+            <div class="mb-3"><label class="form-label">物料</label><select name="material" class="form-select" required>{% for m in materials %}<option value="{{ m.id }}">{{ m.code }} - {{ m.name }}</option>{% endfor %}</select></div>
+            <div class="mb-3"><label class="form-label">内容</label><textarea name="content" class="form-control" rows="10"></textarea></div>
+            <button type="submit" class="btn btn-primary">保存</button>
+            <a href="{% url 'parts:wi_list' %}" class="btn btn-secondary">返回</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
